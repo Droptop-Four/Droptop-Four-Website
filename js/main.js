@@ -1,5 +1,40 @@
 /** @format */
 
+// ---- SAFE RENDERING HELPERS ----
+
+// Escape a value for HTML text and quoted attribute contexts.
+function escapeHtml(value) {
+	return String(value ?? '')
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;')
+		.replace(/'/g, '&#39;');
+}
+
+// Like escapeHtml, but keeps plain <br> line breaks used in descriptions.
+function escapeDesc(value) {
+	return escapeHtml(value).replace(/&lt;br\s*\/?&gt;/gi, '<br>');
+}
+
+// Return the URL only if it is http(s), otherwise an empty string.
+function safeUrl(value) {
+	try {
+		const url = new URL(String(value ?? ''), document.baseURI);
+		return url.protocol === 'http:' || url.protocol === 'https:'
+			? String(value)
+			: '';
+	} catch (e) {
+		return '';
+	}
+}
+
+// Quote a value as a JS string literal for use inside a double-quoted
+// inline event handler attribute.
+function jsArg(value) {
+	return escapeHtml(JSON.stringify(String(value ?? '')));
+}
+
 // ---- MAIN ----
 
 function DownloadBase() {

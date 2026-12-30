@@ -58,14 +58,14 @@ class DisplayChangenotes {
 		changenotes.forEach((item) => {
 			result += `
             <div class="changenote-card">
-                <h2 class="changenote-title"><a class="link" href="https://github.com/Droptop-Four/Droptop-Four/releases/tag/v${
+                <h2 class="changenote-title"><a class="link" href="https://github.com/Droptop-Four/Droptop-Four/releases/tag/v${encodeURIComponent(
 					item.version
-				}" target="_blank">Droptop Four v${item.version}</a></h2>
+				)}" target="_blank">Droptop Four v${escapeHtml(item.version)}</a></h2>
                 ${
 					item.new_features && item.new_features.length > 0
 						? `<div>🆕 New Features: 
                         <ul>${item.new_features
-							.map((feature) => `<li>${feature}</li>`)
+							.map((feature) => `<li>${escapeHtml(feature)}</li>`)
 							.join('')}</ul>
                     </div>`
 						: ''
@@ -74,7 +74,7 @@ class DisplayChangenotes {
 					item.modifications && item.modifications.length > 0
 						? `<div>⚠️ Modifications: 
                         <ul>${item.modifications
-							.map((modification) => `<li>${modification}</li>`)
+							.map((modification) => `<li>${escapeHtml(modification)}</li>`)
 							.join('')}</ul>
                     </div>`
 						: ''
@@ -83,7 +83,7 @@ class DisplayChangenotes {
 					item.bug_fixes && item.bug_fixes.length > 0
 						? `<div>🪲 Bug Fixes: 
                         <ul>${item.bug_fixes
-							.map((bugFix) => `<li>${bugFix}</li>`)
+							.map((bugFix) => `<li>${escapeHtml(bugFix)}</li>`)
 							.join('')}</ul>
                     </div>`
 						: ''

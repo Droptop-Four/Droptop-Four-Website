@@ -98,18 +98,19 @@ function renderNoResults() {
 
 			if (item.type == 'app') {
 				let selected_app = item;
+				const app_url = `https://droptopfour.com/community-apps?id=${encodeURIComponent(selected_app.id)}`;
 
 				result += `
 		<div>
-		  <div class="app-card" id="${selected_app.id}" onclick="window.location='https://droptopfour.com/community-apps?id=${selected_app.id}';" style="cursor: pointer;">
+		  <div class="app-card" id="${escapeHtml(selected_app.id)}" onclick="window.location=${jsArg(app_url)};" style="cursor: pointer;">
 			<div class="app-card-container">
-			  <a><img class="app-card-image" src="${selected_app.image_url}" alt="${selected_app.name} image" loading="lazy"><span class="ribbon-app">APP</span></a>
-			  <h3 class="app-card-name">${selected_app.name}</h3>
-			  <p class="app-card-version">v${selected_app.version}</p>
-			  <p class="app-card-author">Created by <a class="app-card-author-link">${selected_app.author}</a></p>
-			  <p class="app-card-desc">${selected_app.desc}</p>
+			  <a><img class="app-card-image" src="${escapeHtml(safeUrl(selected_app.image_url))}" alt="${escapeHtml(selected_app.name)} image" loading="lazy"><span class="ribbon-app">APP</span></a>
+			  <h3 class="app-card-name">${escapeHtml(selected_app.name)}</h3>
+			  <p class="app-card-version">v${escapeHtml(selected_app.version)}</p>
+			  <p class="app-card-author">Created by <a class="app-card-author-link">${escapeHtml(selected_app.author)}</a></p>
+			  <p class="app-card-desc">${escapeDesc(selected_app.desc)}</p>
 			  <div class="app-card-buttons">
-				  <a class="app-card-button bold" href="https://droptopfour.com/community-apps?id=${selected_app.id}">View App</a>
+				  <a class="app-card-button bold" href="${escapeHtml(app_url)}">View App</a>
 			  </div>
 			</div>
 		  </div>
@@ -117,17 +118,18 @@ function renderNoResults() {
 		`;
 			} else {
 				let selected_theme = item;
+				const theme_url = `https://droptopfour.com/community-themes?id=${encodeURIComponent(selected_theme.id)}`;
 
 				result += `
 			  <div>
-				<div class="theme-card" id="${selected_theme.id}" onclick="window.location='https://droptopfour.com/community-themes?id=${selected_theme.id}';" style="cursor: pointer;">
+				<div class="theme-card" id="${escapeHtml(selected_theme.id)}" onclick="window.location=${jsArg(theme_url)};" style="cursor: pointer;">
 				  <div class="theme-card-container">
-					<img class="theme-card-image" src="${selected_theme.image_url}" alt="${selected_theme.name} image" loading="lazy"><span class="ribbon-theme">THEME</span>
-					<h3 class="theme-card-name">${selected_theme.name}</h3>
-					<p class="theme-card-author">Created by <a class="theme-card-author-link">${selected_theme.author}</a></p>
-					<p class="theme-card-desc">${selected_theme.desc}</p>
+					<img class="theme-card-image" src="${escapeHtml(safeUrl(selected_theme.image_url))}" alt="${escapeHtml(selected_theme.name)} image" loading="lazy"><span class="ribbon-theme">THEME</span>
+					<h3 class="theme-card-name">${escapeHtml(selected_theme.name)}</h3>
+					<p class="theme-card-author">Created by <a class="theme-card-author-link">${escapeHtml(selected_theme.author)}</a></p>
+					<p class="theme-card-desc">${escapeDesc(selected_theme.desc)}</p>
 					<div class="theme-card-buttons">
-						<a class="theme-card-button bold" href="https://droptopfour.com/community-themes?id=${selected_theme.id}">View Theme</a>
+						<a class="theme-card-button bold" href="${escapeHtml(theme_url)}">View Theme</a>
 					</div>
 				  </div>
 				</div>

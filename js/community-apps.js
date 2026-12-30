@@ -86,7 +86,7 @@ class Apps {
 					};
 				} else {
 					const rawBaseURL = convertToRawGitHubURL(
-						`${item.official_link}`
+						`${escapeHtml(item.official_link)}`
 					);
 
 					try {
@@ -154,25 +154,32 @@ class DisplayApps {
 
 	displayApps() {
 		let result = '';
-		this.apps.forEach((item) => {
+		this.apps.forEach((rawItem) => {
+			const item = {
+				...rawItem,
+				image_url: safeUrl(rawItem.image_url),
+				author_link: safeUrl(rawItem.author_link),
+				official_link: safeUrl(rawItem.official_link),
+				direct_download_link: safeUrl(rawItem.direct_download_link),
+			};
 			if (item.hidden != 1) {
 				if (item.author_link == '') {
 					if (item.official_link == '') {
 						result += `
             <div>
-				<div class="app-card" id="${item.id}">
+				<div class="app-card" id="${escapeHtml(item.id)}">
 					<div class="app-card-container">
 						<div class="tooltip-share">
-							<a class="app-card-share" onclick="copy_to_clipboard('${item.id}')" onmouseout="out_function('${item.id}')"><span class="tooltiptext-share" id="TooltipShare${item.id}">Copy to clipboard</span><img class="app-share-button" src="/icons/share.webp" /></a>
+							<a class="app-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="app-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal('${item.image_url}', '${item.name}'); return false" class="app-card-image" src="${item.image_url}" alt="${item.name} image"></a>
-						<h3 class="app-card-name">${item.name}</h3>
-						<p class="app-card-version">v${item.version}</p>
-						<p class="app-card-author">Created by <a class="app-card-author-link">${item.author}</a></p>
-						<p class="app-card-desc">${item.desc}</p>
-						<p class="app-card-downloads">Downloaded ${item.downloads} times</p>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)}); return false" class="app-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<h3 class="app-card-name">${escapeHtml(item.name)}</h3>
+						<p class="app-card-version">v${escapeHtml(item.version)}</p>
+						<p class="app-card-author">Created by <a class="app-card-author-link">${escapeHtml(item.author)}</a></p>
+						<p class="app-card-desc">${escapeDesc(item.desc)}</p>
+						<p class="app-card-downloads">Downloaded ${escapeHtml(item.downloads)} times</p>
 						<div class="app-card-buttons">
-							<a class="app-card-button bold" href="javascript:void(0)" onclick="downloadApp('${item.uuid}', '${item.direct_download_link}')">Download</a>
+							<a class="app-card-button bold" href="javascript:void(0)" onclick="downloadApp(${jsArg(item.uuid)}, ${jsArg(item.direct_download_link)})">Download</a>
 						</div>
 					</div>  
 				</div>
@@ -181,25 +188,25 @@ class DisplayApps {
 					} else {
 						if (item.readmeExists) {
 							const baseLink = convertToRawGitHubURL(
-								`${item.official_link}`
+								`${escapeHtml(item.official_link)}`
 							);
 							result += `
 			<div>
-				<div class="app-card" id="${item.id}">
+				<div class="app-card" id="${escapeHtml(item.id)}">
 					<div class="app-card-container">
 						<div class="tooltip-share">
-						<a class="app-card-share" onclick="copy_to_clipboard('${item.id}')" onmouseout="out_function('${item.id}')"><span class="tooltiptext-share" id="TooltipShare${item.id}">Copy to clipboard</span><img class="app-share-button" src="/icons/share.webp" /></a>
+						<a class="app-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="app-share-button" src="/icons/share.webp" /></a>
 					</div>
-					<a><img href="javascript:void(0)" onclick="openImageModal('${item.image_url}', '${item.name}'); return false" class="app-card-image" src="${item.image_url}" alt="${item.name} image"></a>
-					<h3 class="app-card-name pointer" href="javascript:void(0)" onclick="openReadmeModal('${baseLink}')">${item.name}</h3>
-					<p class="app-card-version">v${item.version}</p>
-					<p class="app-card-author">Created by <a class="app-card-author-link">${item.author}</a></p>
-					<p class="app-card-desc">${item.desc}</p>
-					<p class="app-card-downloads">Downloaded ${item.downloads} times</p>
+					<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)}); return false" class="app-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+					<h3 class="app-card-name pointer" href="javascript:void(0)" onclick="openReadmeModal(${jsArg(baseLink)})">${escapeHtml(item.name)}</h3>
+					<p class="app-card-version">v${escapeHtml(item.version)}</p>
+					<p class="app-card-author">Created by <a class="app-card-author-link">${escapeHtml(item.author)}</a></p>
+					<p class="app-card-desc">${escapeDesc(item.desc)}</p>
+					<p class="app-card-downloads">Downloaded ${escapeHtml(item.downloads)} times</p>
 					</div>
 						<div class="app-card-buttons">
-							<a class="app-card-button bold" href="javascript:void(0)" onclick="downloadApp('${item.uuid}', '${item.direct_download_link}')">Download</a>
-							<a class="app-card-button" href="${item.official_link}" target="_blank">See on Github</a>
+							<a class="app-card-button bold" href="javascript:void(0)" onclick="downloadApp(${jsArg(item.uuid)}, ${jsArg(item.direct_download_link)})">Download</a>
+							<a class="app-card-button" href="${escapeHtml(item.official_link)}" target="_blank">See on Github</a>
 						</div>
 					</div>  
 				</div>
@@ -208,20 +215,20 @@ class DisplayApps {
 						} else {
 							result += `
 			<div>
-				<div class="app-card" id="${item.id}">
+				<div class="app-card" id="${escapeHtml(item.id)}">
 					<div class="app-card-container">
 						<div class="tooltip-share">
-							<a class="app-card-share" onclick="copy_to_clipboard('${item.id}')" onmouseout="out_function('${item.id}')"><span class="tooltiptext-share" id="TooltipShare${item.id}">Copy to clipboard</span><img class="app-share-button" src="/icons/share.webp" /></a>
+							<a class="app-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="app-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal('${item.image_url}', '${item.name}'); return false" class="app-card-image" src="${item.image_url}" alt="${item.name} image"></a>
-						<h3 class="app-card-name">${item.name}</h3>
-						<p class="app-card-version">v${item.version}</p>
-						<p class="app-card-author">Created by <a class="app-card-author-link">${item.author}</a></p>
-						<p class="app-card-desc">${item.desc}</p>
-						<p class="app-card-downloads">Downloaded ${item.downloads} times</p>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)}); return false" class="app-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<h3 class="app-card-name">${escapeHtml(item.name)}</h3>
+						<p class="app-card-version">v${escapeHtml(item.version)}</p>
+						<p class="app-card-author">Created by <a class="app-card-author-link">${escapeHtml(item.author)}</a></p>
+						<p class="app-card-desc">${escapeDesc(item.desc)}</p>
+						<p class="app-card-downloads">Downloaded ${escapeHtml(item.downloads)} times</p>
 						<div class="app-card-buttons">
-							<a class="app-card-button bold" href="javascript:void(0)" onclick="downloadApp('${item.uuid}', '${item.direct_download_link}')">Download</a>
-							<a class="app-card-button" href="${item.official_link}" target="_blank">See on Github</a>
+							<a class="app-card-button bold" href="javascript:void(0)" onclick="downloadApp(${jsArg(item.uuid)}, ${jsArg(item.direct_download_link)})">Download</a>
+							<a class="app-card-button" href="${escapeHtml(item.official_link)}" target="_blank">See on Github</a>
 						</div>
 					</div>  
 				</div>
@@ -233,19 +240,19 @@ class DisplayApps {
 					if (item.official_link == '') {
 						result += `
             <div>
-				<div class="app-card" id="${item.id}">
+				<div class="app-card" id="${escapeHtml(item.id)}">
 					<div class="app-card-container">
 						<div class="tooltip-share">
-							<a class="app-card-share" onclick="copy_to_clipboard('${item.id}')" onmouseout="out_function('${item.id}')"><span class="tooltiptext-share" id="TooltipShare${item.id}">Copy to clipboard</span><img class="app-share-button" src="/icons/share.webp" /></a>
+							<a class="app-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="app-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal('${item.image_url}', '${item.name}'); return false" class="app-card-image" src="${item.image_url}" alt="${item.name} image"></a>
-						<h3 class="app-card-name">${item.name}</h3>
-						<p class="app-card-version">v${item.version}</p>
-						<p class="app-card-author">Created by <a class="app-card-author-link" href="${item.author_link}">${item.author}</a></p>
-						<p class="app-card-desc">${item.desc}</p>
-						<p class="app-card-downloads">Downloaded ${item.downloads} times</p>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)}); return false" class="app-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<h3 class="app-card-name">${escapeHtml(item.name)}</h3>
+						<p class="app-card-version">v${escapeHtml(item.version)}</p>
+						<p class="app-card-author">Created by <a class="app-card-author-link" href="${escapeHtml(item.author_link)}">${escapeHtml(item.author)}</a></p>
+						<p class="app-card-desc">${escapeDesc(item.desc)}</p>
+						<p class="app-card-downloads">Downloaded ${escapeHtml(item.downloads)} times</p>
 						<div class="app-card-buttons">
-							<a class="app-card-button bold" href="javascript:void(0)" onclick="downloadApp('${item.uuid}', '${item.direct_download_link}')">Download</a>
+							<a class="app-card-button bold" href="javascript:void(0)" onclick="downloadApp(${jsArg(item.uuid)}, ${jsArg(item.direct_download_link)})">Download</a>
 						</div>
 					</div>  
 				</div>
@@ -254,24 +261,24 @@ class DisplayApps {
 					} else {
 						if (item.readmeExists) {
 							const baseLink = convertToRawGitHubURL(
-								`${item.official_link}`
+								`${escapeHtml(item.official_link)}`
 							);
 							result += `
             <div>
-				<div class="app-card" id="${item.id}">
+				<div class="app-card" id="${escapeHtml(item.id)}">
 					<div class="app-card-container">
 						<div class="tooltip-share">
-							<a class="app-card-share" onclick="copy_to_clipboard('${item.id}')" onmouseout="out_function('${item.id}')"><span class="tooltiptext-share" id="TooltipShare${item.id}">Copy to clipboard</span><img class="app-share-button" src="/icons/share.webp" /></a>
+							<a class="app-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="app-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal('${item.image_url}', '${item.name}'); return false" class="app-card-image" src="${item.image_url}" alt="${item.name} image"></a>
-						<h3 class="app-card-name pointer" href="javascript:void(0)" onclick="openReadmeModal('${baseLink}')">${item.name}</h3>
-						<p class="app-card-version">v${item.version}</p>
-						<p class="app-card-author">Created by <a class="app-card-author-link" href="${item.author_link}">${item.author}</a></p>
-						<p class="app-card-desc">${item.desc}</p>
-						<p class="app-card-downloads">Downloaded ${item.downloads} times</p>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)}); return false" class="app-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<h3 class="app-card-name pointer" href="javascript:void(0)" onclick="openReadmeModal(${jsArg(baseLink)})">${escapeHtml(item.name)}</h3>
+						<p class="app-card-version">v${escapeHtml(item.version)}</p>
+						<p class="app-card-author">Created by <a class="app-card-author-link" href="${escapeHtml(item.author_link)}">${escapeHtml(item.author)}</a></p>
+						<p class="app-card-desc">${escapeDesc(item.desc)}</p>
+						<p class="app-card-downloads">Downloaded ${escapeHtml(item.downloads)} times</p>
 						<div class="app-card-buttons">
-							<a class="app-card-button bold" href="javascript:void(0)" onclick="downloadApp('${item.uuid}', '${item.direct_download_link}')">Download</a>
-							<a class="app-card-button" href="${item.official_link}" target="_blank">See on Github</a>
+							<a class="app-card-button bold" href="javascript:void(0)" onclick="downloadApp(${jsArg(item.uuid)}, ${jsArg(item.direct_download_link)})">Download</a>
+							<a class="app-card-button" href="${escapeHtml(item.official_link)}" target="_blank">See on Github</a>
 						</div>
 					</div>  
 				</div>
@@ -280,20 +287,20 @@ class DisplayApps {
 						} else {
 							result += `
             <div>
-				<div class="app-card" id="${item.id}">
+				<div class="app-card" id="${escapeHtml(item.id)}">
 					<div class="app-card-container">
 						<div class="tooltip-share">
-							<a class="app-card-share" onclick="copy_to_clipboard('${item.id}')" onmouseout="out_function('${item.id}')"><span class="tooltiptext-share" id="TooltipShare${item.id}">Copy to clipboard</span><img class="app-share-button" src="/icons/share.webp" /></a>
+							<a class="app-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="app-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal('${item.image_url}', '${item.name}'); return false" class="app-card-image" src="${item.image_url}" alt="${item.name} image"></a>
-						<h3 class="app-card-name">${item.name}</h3>
-						<p class="app-card-version">v${item.version}</p>
-						<p class="app-card-author">Created by <a class="app-card-author-link">${item.author}</a></p>
-						<p class="app-card-desc">${item.desc}</p>
-						<p class="app-card-downloads">Downloaded ${item.downloads} times</p>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)}); return false" class="app-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<h3 class="app-card-name">${escapeHtml(item.name)}</h3>
+						<p class="app-card-version">v${escapeHtml(item.version)}</p>
+						<p class="app-card-author">Created by <a class="app-card-author-link">${escapeHtml(item.author)}</a></p>
+						<p class="app-card-desc">${escapeDesc(item.desc)}</p>
+						<p class="app-card-downloads">Downloaded ${escapeHtml(item.downloads)} times</p>
 						<div class="app-card-buttons">
-							<a class="app-card-button bold" href="javascript:void(0)" onclick="downloadApp('${item.uuid}', '${item.direct_download_link}')">Download</a>
-							<a class="app-card-button" href="${item.official_link}" target="_blank">See on Github</a>
+							<a class="app-card-button bold" href="javascript:void(0)" onclick="downloadApp(${jsArg(item.uuid)}, ${jsArg(item.direct_download_link)})">Download</a>
+							<a class="app-card-button" href="${escapeHtml(item.official_link)}" target="_blank">See on Github</a>
 						</div>
 					</div>  
 				</div>
@@ -398,10 +405,15 @@ function openReadmeModal(baseLink) {
 				'readme-modal-content'
 			);
 			marked.use(markedGfmHeadingId.gfmHeadingId());
-			readmeModalContent.innerHTML = marked.parse(
-				readmeContent
-					.replace(/Images\//g, `${baseLink}/main/Images/`)
-					.replace(/images\//g, `${baseLink}/main/images/`)
+			if (typeof DOMPurify === 'undefined') {
+				throw new Error('DOMPurify is not loaded');
+			}
+			readmeModalContent.innerHTML = DOMPurify.sanitize(
+				marked.parse(
+					readmeContent
+						.replace(/Images\//g, `${baseLink}/main/Images/`)
+						.replace(/images\//g, `${baseLink}/main/images/`)
+				)
 			);
 		})
 		.catch((error) => {
@@ -451,7 +463,7 @@ function openImageModal(imageUrl, imageName) {
 			</svg>
 		</div>
 		<div class="image-modal-content">
-			<img src="${imageUrl}" alt="${imageName}">
+			<img src="${escapeHtml(safeUrl(imageUrl))}" alt="${escapeHtml(imageName)}">
 		</div>
     `;
 	document.body.appendChild(modal);
@@ -523,9 +535,10 @@ function enableScroll() {
 // ---- DOWNLOAD APP ----
 
 function downloadApp(uuid, link) {
-	window.open(link);
+	const url = safeUrl(link);
+	if (url) window.open(url);
 
-	fetch(`https://api.droptopfour.com/v1/downloads/community-apps/${uuid}`, {
+	fetch(`https://api.droptopfour.com/v1/downloads/community-apps/${encodeURIComponent(uuid)}`, {
 		method: 'POST',
 	});
 }

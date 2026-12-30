@@ -85,7 +85,7 @@ class Themes {
 					};
 				} else {
 					const rawBaseURL = convertToRawGitHubURL(
-						`${item.official_link}`
+						`${escapeHtml(item.official_link)}`
 					);
 
 					try {
@@ -153,24 +153,31 @@ class DisplayThemes {
 
 	displayThemes() {
 		let result = '';
-		this.themes.forEach((item) => {
+		this.themes.forEach((rawItem) => {
+			const item = {
+				...rawItem,
+				image_url: safeUrl(rawItem.image_url),
+				author_link: safeUrl(rawItem.author_link),
+				official_link: safeUrl(rawItem.official_link),
+				direct_download_link: safeUrl(rawItem.direct_download_link),
+			};
 			if (item.hidden != 1) {
 				if (item.author_link == '') {
 					if (item.official_link == '') {
 						result += `
 			<div>
-				<div class="theme-card" id="${item.id}">
+				<div class="theme-card" id="${escapeHtml(item.id)}">
 					<div class="theme-card-container">
 						<div class="tooltip-share">
-							<a class="theme-card-share" onclick="copy_to_clipboard('${item.id}')" onmouseout="out_function('${item.id}')"><span class="tooltiptext-share" id="TooltipShare${item.id}">Copy to clipboard</span><img class="theme-share-button" src="/icons/share.webp" /></a>
+							<a class="theme-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="theme-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal('${item.image_url}', '${item.name}');  return false" class="theme-card-image" src="${item.image_url}" alt="${item.name} image"></a>
-						<h3 class="theme-card-name">${item.name}</h3>
-						<p class="theme-card-author">Created by <a class="theme-card-author-link">${item.author}</a></p>
-						<p class="theme-card-desc">${item.desc}</p>
-						<p class="theme-card-downloads">Downloaded ${item.downloads} times</p>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)});  return false" class="theme-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<h3 class="theme-card-name">${escapeHtml(item.name)}</h3>
+						<p class="theme-card-author">Created by <a class="theme-card-author-link">${escapeHtml(item.author)}</a></p>
+						<p class="theme-card-desc">${escapeDesc(item.desc)}</p>
+						<p class="theme-card-downloads">Downloaded ${escapeHtml(item.downloads)} times</p>
 						<div class="theme-card-buttons">
-							<a class="theme-card-button bold" href="javascript:void(0)" onclick="downloadTheme('${item.uuid}', '${item.direct_download_link}')">Download</a>
+							<a class="theme-card-button bold" href="javascript:void(0)" onclick="downloadTheme(${jsArg(item.uuid)}, ${jsArg(item.direct_download_link)})">Download</a>
 						</div>
 					</div>  
 				</div>
@@ -179,23 +186,23 @@ class DisplayThemes {
 					} else {
 						if (item.readmeExists) {
 							const baseLink = convertToRawGitHubURL(
-								`${item.official_link}`
+								`${escapeHtml(item.official_link)}`
 							);
 							result += `
 			<div>
-				<div class="theme-card" id="${item.id}">
+				<div class="theme-card" id="${escapeHtml(item.id)}">
 					<div class="theme-card-container">
 						<div class="tooltip-share">
-							<a class="theme-card-share" onclick="copy_to_clipboard('${item.id}')" onmouseout="out_function('${item.id}')"><span class="tooltiptext-share" id="TooltipShare${item.id}">Copy to clipboard</span><img class="theme-share-button" src="/icons/share.webp" /></a>
+							<a class="theme-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="theme-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal('${item.image_url}', '${item.name}');  return false" class="theme-card-image" src="${item.image_url}" alt="${item.name} image"></a>
-						<h3 class="theme-card-name pointer" href="javascript:void(0)" onclick="openReadmeModal('${baseLink}')">${item.name}</h3>
-						<p class="theme-card-author">Created by <a class="theme-card-author-link">${item.author}</a></p>
-						<p class="theme-card-desc">${item.desc}</p>
-						<p class="theme-card-downloads">Downloaded ${item.downloads} times</p>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)});  return false" class="theme-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<h3 class="theme-card-name pointer" href="javascript:void(0)" onclick="openReadmeModal(${jsArg(baseLink)})">${escapeHtml(item.name)}</h3>
+						<p class="theme-card-author">Created by <a class="theme-card-author-link">${escapeHtml(item.author)}</a></p>
+						<p class="theme-card-desc">${escapeDesc(item.desc)}</p>
+						<p class="theme-card-downloads">Downloaded ${escapeHtml(item.downloads)} times</p>
 						<div class="theme-card-buttons">
-							<a class="theme-card-button bold" href="javascript:void(0)" onclick="downloadTheme('${item.uuid}', '${item.direct_download_link}')">Download</a>
-							<a class="theme-card-button" href="${item.official_link}" target="_blank">See on Github</a>
+							<a class="theme-card-button bold" href="javascript:void(0)" onclick="downloadTheme(${jsArg(item.uuid)}, ${jsArg(item.direct_download_link)})">Download</a>
+							<a class="theme-card-button" href="${escapeHtml(item.official_link)}" target="_blank">See on Github</a>
 						</div>
 					</div>  
 				</div>
@@ -204,19 +211,19 @@ class DisplayThemes {
 						} else {
 							result += `
 			<div>
-				<div class="theme-card" id="${item.id}">
+				<div class="theme-card" id="${escapeHtml(item.id)}">
 					<div class="theme-card-container">
 						<div class="tooltip-share">
-							<a class="theme-card-share" onclick="copy_to_clipboard('${item.id}')" onmouseout="out_function('${item.id}')"><span class="tooltiptext-share" id="TooltipShare${item.id}">Copy to clipboard</span><img class="theme-share-button" src="/icons/share.webp" /></a>
+							<a class="theme-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="theme-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal('${item.image_url}', '${item.name}');  return false" class="theme-card-image" src="${item.image_url}" alt="${item.name} image"></a>
-						<h3 class="theme-card-name">${item.name}</h3>
-						<p class="theme-card-author">Created by <a class="theme-card-author-link">${item.author}</a></p>
-						<p class="theme-card-desc">${item.desc}</p>
-						<p class="theme-card-downloads">Downloaded ${item.downloads} times</p>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)});  return false" class="theme-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<h3 class="theme-card-name">${escapeHtml(item.name)}</h3>
+						<p class="theme-card-author">Created by <a class="theme-card-author-link">${escapeHtml(item.author)}</a></p>
+						<p class="theme-card-desc">${escapeDesc(item.desc)}</p>
+						<p class="theme-card-downloads">Downloaded ${escapeHtml(item.downloads)} times</p>
 						<div class="theme-card-buttons">
-							<a class="theme-card-button bold" href="javascript:void(0)" onclick="downloadTheme('${item.uuid}', '${item.direct_download_link}')">Download</a>
-							<a class="theme-card-button" href="${item.official_link}" target="_blank">See on Github</a>
+							<a class="theme-card-button bold" href="javascript:void(0)" onclick="downloadTheme(${jsArg(item.uuid)}, ${jsArg(item.direct_download_link)})">Download</a>
+							<a class="theme-card-button" href="${escapeHtml(item.official_link)}" target="_blank">See on Github</a>
 						</div>
 					</div>  
 				</div>
@@ -228,18 +235,18 @@ class DisplayThemes {
 					if (item.official_link == '') {
 						result += `
 			<div>
-				<div class="theme-card" id="${item.id}">
+				<div class="theme-card" id="${escapeHtml(item.id)}">
 					<div class="theme-card-container">
 						<div class="tooltip-share">
-							<a class="theme-card-share" onclick="copy_to_clipboard('${item.id}')" onmouseout="out_function('${item.id}')"><span class="tooltiptext-share" id="TooltipShare${item.id}">Copy to clipboard</span><img class="theme-share-button" src="/icons/share.webp" /></a>
+							<a class="theme-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="theme-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal('${item.image_url}', '${item.name}');  return false" class="theme-card-image" src="${item.image_url}" alt="${item.name} image"></a>
-						<h3 class="theme-card-name">${item.name}</h3>
-						<p class="theme-card-author">Created by <a class="theme-card-author-link" href="${item.author_link}">${item.author}</a></p>
-						<p class="theme-card-desc">${item.desc}</p>
-						<p class="theme-card-downloads">Downloaded ${item.downloads} times</p>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)});  return false" class="theme-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<h3 class="theme-card-name">${escapeHtml(item.name)}</h3>
+						<p class="theme-card-author">Created by <a class="theme-card-author-link" href="${escapeHtml(item.author_link)}">${escapeHtml(item.author)}</a></p>
+						<p class="theme-card-desc">${escapeDesc(item.desc)}</p>
+						<p class="theme-card-downloads">Downloaded ${escapeHtml(item.downloads)} times</p>
 						<div class="theme-card-buttons">
-							<a class="theme-card-button bold" href="javascript:void(0)" onclick="downloadTheme('${item.uuid}', '${item.direct_download_link}')">Download</a>
+							<a class="theme-card-button bold" href="javascript:void(0)" onclick="downloadTheme(${jsArg(item.uuid)}, ${jsArg(item.direct_download_link)})">Download</a>
 						</div>
 					</div>
 				</div>
@@ -248,23 +255,23 @@ class DisplayThemes {
 					} else {
 						if (item.readmeExists) {
 							const baseLink = convertToRawGitHubURL(
-								`${item.official_link}`
+								`${escapeHtml(item.official_link)}`
 							);
 							result += `
 			<div>
-				<div class="theme-card" id="${item.id}">
+				<div class="theme-card" id="${escapeHtml(item.id)}">
 					<div class="theme-card-container">
 						<div class="tooltip-share">
-							<a class="theme-card-share" onclick="copy_to_clipboard('${item.id}')" onmouseout="out_function('${item.id}')"><span class="tooltiptext-share" id="TooltipShare${item.id}">Copy to clipboard</span><img class="theme-share-button" src="/icons/share.webp" /></a>
+							<a class="theme-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="theme-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal('${item.image_url}', '${item.name}');  return false" class="theme-card-image" src="${item.image_url}" alt="${item.name} image"></a>
-						<h3 class="theme-card-name pointer" href="javascript:void(0)" onclick="openReadmeModal('${baseLink}')">${item.name}</h3>
-						<p class="theme-card-author">Created by <a class="theme-card-author-link" href="${item.author_link}">${item.author}</a></p>
-						<p class="theme-card-desc">${item.desc}</p>
-						<p class="theme-card-downloads">Downloaded ${item.downloads} times</p>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)});  return false" class="theme-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<h3 class="theme-card-name pointer" href="javascript:void(0)" onclick="openReadmeModal(${jsArg(baseLink)})">${escapeHtml(item.name)}</h3>
+						<p class="theme-card-author">Created by <a class="theme-card-author-link" href="${escapeHtml(item.author_link)}">${escapeHtml(item.author)}</a></p>
+						<p class="theme-card-desc">${escapeDesc(item.desc)}</p>
+						<p class="theme-card-downloads">Downloaded ${escapeHtml(item.downloads)} times</p>
 						<div class="theme-card-buttons">
-							<a class="theme-card-button bold" href="javascript:void(0)" onclick="downloadTheme('${item.uuid}', '${item.direct_download_link}')">Download</a>
-							<a class="theme-card-button" href="${item.official_link}" target="_blank">See on Github</a>
+							<a class="theme-card-button bold" href="javascript:void(0)" onclick="downloadTheme(${jsArg(item.uuid)}, ${jsArg(item.direct_download_link)})">Download</a>
+							<a class="theme-card-button" href="${escapeHtml(item.official_link)}" target="_blank">See on Github</a>
 						</div>
 					</div>  
 				</div>
@@ -273,19 +280,19 @@ class DisplayThemes {
 						} else {
 							result += `
 			<div>
-				<div class="theme-card" id="${item.id}">
+				<div class="theme-card" id="${escapeHtml(item.id)}">
 					<div class="theme-card-container">
 						<div class="tooltip-share">
-							<a class="theme-card-share" onclick="copy_to_clipboard('${item.id}')" onmouseout="out_function('${item.id}')"><span class="tooltiptext-share" id="TooltipShare${item.id}">Copy to clipboard</span><img class="theme-share-button" src="/icons/share.webp" /></a>
+							<a class="theme-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="theme-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal('${item.image_url}', '${item.name}');  return false" class="theme-card-image" src="${item.image_url}" alt="${item.name} image"></a>
-						<h3 class="theme-card-name">${item.name}</h3>
-						<p class="theme-card-author">Created by <a class="theme-card-author-link" href="${item.author_link}">${item.author}</a></p>
-						<p class="theme-card-desc">${item.desc}</p>
-						<p class="theme-card-downloads">Downloaded ${item.downloads} times</p>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)});  return false" class="theme-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<h3 class="theme-card-name">${escapeHtml(item.name)}</h3>
+						<p class="theme-card-author">Created by <a class="theme-card-author-link" href="${escapeHtml(item.author_link)}">${escapeHtml(item.author)}</a></p>
+						<p class="theme-card-desc">${escapeDesc(item.desc)}</p>
+						<p class="theme-card-downloads">Downloaded ${escapeHtml(item.downloads)} times</p>
 						<div class="theme-card-buttons">
-							<a class="theme-card-button bold" href="javascript:void(0)" onclick="downloadTheme('${item.uuid}', '${item.direct_download_link}')">Download</a>
-							<a class="theme-card-button" href="${item.official_link}" target="_blank">See on Github</a>
+							<a class="theme-card-button bold" href="javascript:void(0)" onclick="downloadTheme(${jsArg(item.uuid)}, ${jsArg(item.direct_download_link)})">Download</a>
+							<a class="theme-card-button" href="${escapeHtml(item.official_link)}" target="_blank">See on Github</a>
 						</div>
 					</div>  
 				</div>
@@ -390,10 +397,15 @@ function openReadmeModal(baseLink) {
 				'readme-modal-content'
 			);
 			marked.use(markedGfmHeadingId.gfmHeadingId());
-			readmeModalContent.innerHTML = marked.parse(
-				readmeContent
-					.replace(/Images\//g, `${baseLink}/main/Images/`)
-					.replace(/images\//g, `${baseLink}/main/images/`)
+			if (typeof DOMPurify === 'undefined') {
+				throw new Error('DOMPurify is not loaded');
+			}
+			readmeModalContent.innerHTML = DOMPurify.sanitize(
+				marked.parse(
+					readmeContent
+						.replace(/Images\//g, `${baseLink}/main/Images/`)
+						.replace(/images\//g, `${baseLink}/main/images/`)
+				)
 			);
 		})
 		.catch((error) => {
@@ -443,7 +455,7 @@ function openImageModal(imageUrl, imageName) {
 			</svg>
 		</div>
 		<div class="image-modal-content">
-            <img src="${imageUrl}" alt="${imageName}">
+            <img src="${escapeHtml(safeUrl(imageUrl))}" alt="${escapeHtml(imageName)}">
         </div>
     `;
 	document.body.appendChild(modal);
@@ -514,9 +526,10 @@ function enableScroll() {
 // ---- DOWNLOAD THEME ----
 
 function downloadTheme(uuid, link) {
-	window.open(link);
+	const url = safeUrl(link);
+	if (url) window.open(url);
 
-	fetch(`https://api.droptopfour.com/v1/downloads/community-themes/${uuid}`, {
+	fetch(`https://api.droptopfour.com/v1/downloads/community-themes/${encodeURIComponent(uuid)}`, {
 		method: 'POST',
 	});
 }
