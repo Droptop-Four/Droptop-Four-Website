@@ -108,13 +108,6 @@ document.addEventListener('DOMContentLoaded', () => {
 		.then((changenotes) =>
 			displaychangenotes.displayChangenotes(changenotes)
 		)
-		.catch((e) => console.error(e))
-		.finally(() => {
-			try {
-				Scroll();
-			} catch (e) {
-				console.error(e);
-			}
-		});
+		.catch((e) => console.error(e));
 	// .then(Scroll);
 });

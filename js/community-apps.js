@@ -86,51 +86,38 @@ class Apps {
 					};
 				} else {
 					const rawBaseURL = convertToRawGitHubURL(
-						`${escapeHtml(item.official_link)}`
+						`${item.official_link}`
 					);
 
-					try {
-						const response = await fetch(
-							`${rawBaseURL}/main/README.md`
-						);
-						const readmeExists = response.status === 200;
-						return {
-							id,
-							uuid,
-							name,
-							author,
-							author_link,
-							desc,
-							version,
-							official_link,
-							direct_download_link,
-							secondary_link,
-							image_url,
-							hidden,
-							changelog,
-							readmeExists,
-							downloads,
-						};
-					} catch (error) {
-						const readmeExists = false;
-						return {
-							id,
-							uuid,
-							name,
-							author,
-							author_link,
-							desc,
-							version,
-							official_link,
-							direct_download_link,
-							secondary_link,
-							image_url,
-							hidden,
-							changelog,
-							readmeExists,
-							downloads,
-						};
-					}
+					const app = {
+						id,
+						uuid,
+						name,
+						author,
+						author_link,
+						desc,
+						version,
+						official_link,
+						direct_download_link,
+						secondary_link,
+						image_url,
+						hidden,
+						changelog,
+						readmeExists: false,
+						downloads,
+					};
+
+					// check the README in the background, the card is shown right away
+					fetch(`${rawBaseURL}/main/README.md`)
+						.then((response) => {
+							if (response.status === 200) {
+								app.readmeExists = true;
+								displayapps.showReadmeLink(app);
+							}
+						})
+						.catch(() => {});
+
+					return app;
 				}
 			});
 
@@ -150,6 +137,21 @@ class DisplayApps {
 
 	setApps(apps) {
 		this.apps = apps;
+	}
+
+	showReadmeLink(item) {
+		const name = document
+			.getElementById(item.id)
+			?.querySelector('.app-card-name');
+		if (!name) return;
+		name.classList.add('pointer');
+		name.setAttribute('href', 'javascript:void(0)');
+		name.setAttribute(
+			'onclick',
+			`openReadmeModal(${JSON.stringify(
+				convertToRawGitHubURL(safeUrl(item.official_link))
+			)})`
+		);
 	}
 
 	displayApps() {
@@ -172,7 +174,7 @@ class DisplayApps {
 						<div class="tooltip-share">
 							<a class="app-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="app-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)}); return false" class="app-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)}); return false" class="app-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image" loading="lazy"></a>
 						<h3 class="app-card-name">${escapeHtml(item.name)}</h3>
 						<p class="app-card-version">v${escapeHtml(item.version)}</p>
 						<p class="app-card-author">Created by <a class="app-card-author-link">${escapeHtml(item.author)}</a></p>
@@ -188,7 +190,7 @@ class DisplayApps {
 					} else {
 						if (item.readmeExists) {
 							const baseLink = convertToRawGitHubURL(
-								`${escapeHtml(item.official_link)}`
+								`${item.official_link}`
 							);
 							result += `
 			<div>
@@ -197,7 +199,7 @@ class DisplayApps {
 						<div class="tooltip-share">
 						<a class="app-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="app-share-button" src="/icons/share.webp" /></a>
 					</div>
-					<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)}); return false" class="app-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+					<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)}); return false" class="app-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image" loading="lazy"></a>
 					<h3 class="app-card-name pointer" href="javascript:void(0)" onclick="openReadmeModal(${jsArg(baseLink)})">${escapeHtml(item.name)}</h3>
 					<p class="app-card-version">v${escapeHtml(item.version)}</p>
 					<p class="app-card-author">Created by <a class="app-card-author-link">${escapeHtml(item.author)}</a></p>
@@ -220,7 +222,7 @@ class DisplayApps {
 						<div class="tooltip-share">
 							<a class="app-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="app-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)}); return false" class="app-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)}); return false" class="app-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image" loading="lazy"></a>
 						<h3 class="app-card-name">${escapeHtml(item.name)}</h3>
 						<p class="app-card-version">v${escapeHtml(item.version)}</p>
 						<p class="app-card-author">Created by <a class="app-card-author-link">${escapeHtml(item.author)}</a></p>
@@ -245,7 +247,7 @@ class DisplayApps {
 						<div class="tooltip-share">
 							<a class="app-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="app-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)}); return false" class="app-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)}); return false" class="app-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image" loading="lazy"></a>
 						<h3 class="app-card-name">${escapeHtml(item.name)}</h3>
 						<p class="app-card-version">v${escapeHtml(item.version)}</p>
 						<p class="app-card-author">Created by <a class="app-card-author-link" href="${escapeHtml(item.author_link)}">${escapeHtml(item.author)}</a></p>
@@ -261,7 +263,7 @@ class DisplayApps {
 					} else {
 						if (item.readmeExists) {
 							const baseLink = convertToRawGitHubURL(
-								`${escapeHtml(item.official_link)}`
+								`${item.official_link}`
 							);
 							result += `
             <div>
@@ -270,7 +272,7 @@ class DisplayApps {
 						<div class="tooltip-share">
 							<a class="app-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="app-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)}); return false" class="app-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)}); return false" class="app-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image" loading="lazy"></a>
 						<h3 class="app-card-name pointer" href="javascript:void(0)" onclick="openReadmeModal(${jsArg(baseLink)})">${escapeHtml(item.name)}</h3>
 						<p class="app-card-version">v${escapeHtml(item.version)}</p>
 						<p class="app-card-author">Created by <a class="app-card-author-link" href="${escapeHtml(item.author_link)}">${escapeHtml(item.author)}</a></p>
@@ -292,10 +294,10 @@ class DisplayApps {
 						<div class="tooltip-share">
 							<a class="app-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="app-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)}); return false" class="app-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)}); return false" class="app-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image" loading="lazy"></a>
 						<h3 class="app-card-name">${escapeHtml(item.name)}</h3>
 						<p class="app-card-version">v${escapeHtml(item.version)}</p>
-						<p class="app-card-author">Created by <a class="app-card-author-link">${escapeHtml(item.author)}</a></p>
+						<p class="app-card-author">Created by <a class="app-card-author-link" href="${escapeHtml(item.author_link)}">${escapeHtml(item.author)}</a></p>
 						<p class="app-card-desc">${escapeDesc(item.desc)}</p>
 						<p class="app-card-downloads">Downloaded ${escapeHtml(item.downloads)} times</p>
 						<div class="app-card-buttons">
@@ -499,9 +501,29 @@ function closeImageModal() {
 
 // ---- SCROLL ACTIONS ----
 
-function Scroll() {
+async function Scroll() {
 	const appElement = document.getElementById(id_query);
 	if (appElement) {
+		// lazy images have no height until loaded: load the ones above the card
+		// (and its own) first, so the card does not move after scrolling to it
+		const images = [...document.querySelectorAll('.app-card-image')].filter(
+			(img) =>
+				appElement.contains(img) ||
+				appElement.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_PRECEDING
+		);
+		await Promise.race([
+			new Promise((resolve) => setTimeout(resolve, 5000)),
+			Promise.all(
+				images.map((img) => {
+					img.loading = 'eager';
+					return img.complete
+						? null
+						: new Promise((resolve) => {
+								img.onload = img.onerror = resolve;
+						});
+				})
+			),
+		]);
 		try {
 			appElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
 		} catch {

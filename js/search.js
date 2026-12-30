@@ -99,6 +99,7 @@ function renderNoResults() {
 			if (item.type == 'app') {
 				let selected_app = item;
 				const app_url = `https://droptopfour.com/community-apps?id=${encodeURIComponent(selected_app.id)}`;
+				const app_author_link = safeUrl(selected_app.author_link);
 
 				result += `
 		<div>
@@ -107,7 +108,7 @@ function renderNoResults() {
 			  <a><img class="app-card-image" src="${escapeHtml(safeUrl(selected_app.image_url))}" alt="${escapeHtml(selected_app.name)} image" loading="lazy"><span class="ribbon-app">APP</span></a>
 			  <h3 class="app-card-name">${escapeHtml(selected_app.name)}</h3>
 			  <p class="app-card-version">v${escapeHtml(selected_app.version)}</p>
-			  <p class="app-card-author">Created by <a class="app-card-author-link">${escapeHtml(selected_app.author)}</a></p>
+			  <p class="app-card-author">Created by <a class="app-card-author-link"${app_author_link ? ` href="${escapeHtml(app_author_link)}" onclick="event.stopPropagation()"` : ''}>${escapeHtml(selected_app.author)}</a></p>
 			  <p class="app-card-desc">${escapeDesc(selected_app.desc)}</p>
 			  <div class="app-card-buttons">
 				  <a class="app-card-button bold" href="${escapeHtml(app_url)}">View App</a>
@@ -119,6 +120,7 @@ function renderNoResults() {
 			} else {
 				let selected_theme = item;
 				const theme_url = `https://droptopfour.com/community-themes?id=${encodeURIComponent(selected_theme.id)}`;
+				const theme_author_link = safeUrl(selected_theme.author_link);
 
 				result += `
 			  <div>
@@ -126,7 +128,7 @@ function renderNoResults() {
 				  <div class="theme-card-container">
 					<img class="theme-card-image" src="${escapeHtml(safeUrl(selected_theme.image_url))}" alt="${escapeHtml(selected_theme.name)} image" loading="lazy"><span class="ribbon-theme">THEME</span>
 					<h3 class="theme-card-name">${escapeHtml(selected_theme.name)}</h3>
-					<p class="theme-card-author">Created by <a class="theme-card-author-link">${escapeHtml(selected_theme.author)}</a></p>
+					<p class="theme-card-author">Created by <a class="theme-card-author-link"${theme_author_link ? ` href="${escapeHtml(theme_author_link)}" onclick="event.stopPropagation()"` : ''}>${escapeHtml(selected_theme.author)}</a></p>
 					<p class="theme-card-desc">${escapeDesc(selected_theme.desc)}</p>
 					<div class="theme-card-buttons">
 						<a class="theme-card-button bold" href="${escapeHtml(theme_url)}">View Theme</a>

@@ -85,51 +85,38 @@ class Themes {
 					};
 				} else {
 					const rawBaseURL = convertToRawGitHubURL(
-						`${escapeHtml(item.official_link)}`
+						`${item.official_link}`
 					);
 
-					try {
-						const response = await fetch(
-							`${rawBaseURL}/main/README.md`
-						);
-						const readmeExists = response.status === 200;
-						return {
-							id,
-							uuid,
-							name,
-							author,
-							author_link,
-							desc,
-							version,
-							official_link,
-							direct_download_link,
-							secondary_link,
-							image_url,
-							hidden,
-							changelog,
-							readmeExists,
-							downloads,
-						};
-					} catch (error) {
-						const readmeExists = false;
-						return {
-							id,
-							uuid,
-							name,
-							author,
-							author_link,
-							desc,
-							version,
-							official_link,
-							direct_download_link,
-							secondary_link,
-							image_url,
-							hidden,
-							changelog,
-							readmeExists,
-							downloads,
-						};
-					}
+					const theme = {
+						id,
+						uuid,
+						name,
+						author,
+						author_link,
+						desc,
+						version,
+						official_link,
+						direct_download_link,
+						secondary_link,
+						image_url,
+						hidden,
+						changelog,
+						readmeExists: false,
+						downloads,
+					};
+
+					// check the README in the background, the card is shown right away
+					fetch(`${rawBaseURL}/main/README.md`)
+						.then((response) => {
+							if (response.status === 200) {
+								theme.readmeExists = true;
+								displaythemes.showReadmeLink(theme);
+							}
+						})
+						.catch(() => {});
+
+					return theme;
 				}
 			});
 
@@ -149,6 +136,21 @@ class DisplayThemes {
 
 	setThemes(themes) {
 		this.themes = themes;
+	}
+
+	showReadmeLink(item) {
+		const name = document
+			.getElementById(item.id)
+			?.querySelector('.theme-card-name');
+		if (!name) return;
+		name.classList.add('pointer');
+		name.setAttribute('href', 'javascript:void(0)');
+		name.setAttribute(
+			'onclick',
+			`openReadmeModal(${JSON.stringify(
+				convertToRawGitHubURL(safeUrl(item.official_link))
+			)})`
+		);
 	}
 
 	displayThemes() {
@@ -171,7 +173,7 @@ class DisplayThemes {
 						<div class="tooltip-share">
 							<a class="theme-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="theme-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)});  return false" class="theme-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)});  return false" class="theme-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image" loading="lazy"></a>
 						<h3 class="theme-card-name">${escapeHtml(item.name)}</h3>
 						<p class="theme-card-author">Created by <a class="theme-card-author-link">${escapeHtml(item.author)}</a></p>
 						<p class="theme-card-desc">${escapeDesc(item.desc)}</p>
@@ -186,7 +188,7 @@ class DisplayThemes {
 					} else {
 						if (item.readmeExists) {
 							const baseLink = convertToRawGitHubURL(
-								`${escapeHtml(item.official_link)}`
+								`${item.official_link}`
 							);
 							result += `
 			<div>
@@ -195,7 +197,7 @@ class DisplayThemes {
 						<div class="tooltip-share">
 							<a class="theme-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="theme-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)});  return false" class="theme-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)});  return false" class="theme-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image" loading="lazy"></a>
 						<h3 class="theme-card-name pointer" href="javascript:void(0)" onclick="openReadmeModal(${jsArg(baseLink)})">${escapeHtml(item.name)}</h3>
 						<p class="theme-card-author">Created by <a class="theme-card-author-link">${escapeHtml(item.author)}</a></p>
 						<p class="theme-card-desc">${escapeDesc(item.desc)}</p>
@@ -216,7 +218,7 @@ class DisplayThemes {
 						<div class="tooltip-share">
 							<a class="theme-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="theme-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)});  return false" class="theme-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)});  return false" class="theme-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image" loading="lazy"></a>
 						<h3 class="theme-card-name">${escapeHtml(item.name)}</h3>
 						<p class="theme-card-author">Created by <a class="theme-card-author-link">${escapeHtml(item.author)}</a></p>
 						<p class="theme-card-desc">${escapeDesc(item.desc)}</p>
@@ -240,7 +242,7 @@ class DisplayThemes {
 						<div class="tooltip-share">
 							<a class="theme-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="theme-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)});  return false" class="theme-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)});  return false" class="theme-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image" loading="lazy"></a>
 						<h3 class="theme-card-name">${escapeHtml(item.name)}</h3>
 						<p class="theme-card-author">Created by <a class="theme-card-author-link" href="${escapeHtml(item.author_link)}">${escapeHtml(item.author)}</a></p>
 						<p class="theme-card-desc">${escapeDesc(item.desc)}</p>
@@ -255,7 +257,7 @@ class DisplayThemes {
 					} else {
 						if (item.readmeExists) {
 							const baseLink = convertToRawGitHubURL(
-								`${escapeHtml(item.official_link)}`
+								`${item.official_link}`
 							);
 							result += `
 			<div>
@@ -264,7 +266,7 @@ class DisplayThemes {
 						<div class="tooltip-share">
 							<a class="theme-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="theme-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)});  return false" class="theme-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)});  return false" class="theme-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image" loading="lazy"></a>
 						<h3 class="theme-card-name pointer" href="javascript:void(0)" onclick="openReadmeModal(${jsArg(baseLink)})">${escapeHtml(item.name)}</h3>
 						<p class="theme-card-author">Created by <a class="theme-card-author-link" href="${escapeHtml(item.author_link)}">${escapeHtml(item.author)}</a></p>
 						<p class="theme-card-desc">${escapeDesc(item.desc)}</p>
@@ -285,7 +287,7 @@ class DisplayThemes {
 						<div class="tooltip-share">
 							<a class="theme-card-share" onclick="copy_to_clipboard(${jsArg(item.id)})" onmouseout="out_function(${jsArg(item.id)})"><span class="tooltiptext-share" id="TooltipShare${escapeHtml(item.id)}">Copy to clipboard</span><img class="theme-share-button" src="/icons/share.webp" /></a>
 						</div>
-						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)});  return false" class="theme-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image"></a>
+						<a><img href="javascript:void(0)" onclick="openImageModal(${jsArg(item.image_url)}, ${jsArg(item.name)});  return false" class="theme-card-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)} image" loading="lazy"></a>
 						<h3 class="theme-card-name">${escapeHtml(item.name)}</h3>
 						<p class="theme-card-author">Created by <a class="theme-card-author-link" href="${escapeHtml(item.author_link)}">${escapeHtml(item.author)}</a></p>
 						<p class="theme-card-desc">${escapeDesc(item.desc)}</p>
@@ -361,12 +363,12 @@ function copy_to_clipboard(id) {
 		'https://www.droptopfour.com/community-themes/?id=' + id
 	);
 
-	const tooltip = document.getElementById('myTooltip' + id);
+	const tooltip = document.getElementById('TooltipShare' + id);
 	tooltip.innerHTML = 'Copied';
 }
 
 function out_function(id) {
-	const tooltip = document.getElementById('myTooltip' + id);
+	const tooltip = document.getElementById('TooltipShare' + id);
 	tooltip.innerHTML = 'Copy to clipboard';
 }
 
@@ -491,9 +493,29 @@ function closeImageModal() {
 
 // ---- SCROLL ACTIONS ----
 
-function Scroll() {
+async function Scroll() {
 	const themeElement = document.getElementById(id_query);
 	if (themeElement) {
+		// lazy images have no height until loaded: load the ones above the card
+		// (and its own) first, so the card does not move after scrolling to it
+		const images = [...document.querySelectorAll('.theme-card-image')].filter(
+			(img) =>
+				themeElement.contains(img) ||
+				themeElement.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_PRECEDING
+		);
+		await Promise.race([
+			new Promise((resolve) => setTimeout(resolve, 5000)),
+			Promise.all(
+				images.map((img) => {
+					img.loading = 'eager';
+					return img.complete
+						? null
+						: new Promise((resolve) => {
+								img.onload = img.onerror = resolve;
+						});
+				})
+			),
+		]);
 		try {
 			themeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
 		} catch {
